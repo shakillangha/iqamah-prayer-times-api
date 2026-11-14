@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prayer times widget</title>
+  <!-- Calculates in the browser: no further requests, nothing to cache. -->
+  <script src="https://api.iqamah.net/embed/v1.js" defer></script>
+  <style>
+    /* The widget takes its colours from these. */
+    [data-iqamah-times] { --iqamah-accent: #0b4f52; max-width: 420px; }
+  </style>
+</head>
+<body>
+  <h1>Today's prayer times</h1>
+  <div data-iqamah-times data-lat="41.88" data-lon="-87.63"></div>
+
+  <p id="next"></p>
+  <script>
+    addEventListener("DOMContentLoaded", () => {
+      // Or build your own markup from the same calculation:
+      const t = IqamahTimes.today({ lat: 41.88, lon: -87.63, asr: "hanafi" });
+      document.getElementById("next").textContent = `Hanafi Asr today: ${t.asr}`;
+    });
+  </script>
+</body>
+</html>

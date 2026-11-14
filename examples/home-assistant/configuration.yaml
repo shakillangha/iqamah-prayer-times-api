@@ -1,0 +1,47 @@
+# Prayer times as Home Assistant sensors, from api.iqamah.net.
+# Replace the coordinates with yours (2 decimals is enough). The month is
+# fetched every 6 hours; each sensor reads today's entry from it.
+#
+# For a mosque's own iqamah times, use the second block with its ID from
+# https://api.iqamah.net/v1/mosques/near/{lat},{lon}.json
+
+rest:
+  - resource_template: >-
+      https://api.iqamah.net/v1/times/41.88,-87.63/{{ now().strftime('%Y-%m') }}.json
+    scan_interval: 21600
+    sensor:
+      - name: "Fajr"
+        value_template: >-
+          {% set d = value_json.days | selectattr('date', 'eq', now().strftime('%Y-%m-%d')) | first %}{{ d.fajr }}
+      - name: "Dhuhr"
+        value_template: >-
+          {% set d = value_json.days | selectattr('date', 'eq', now().strftime('%Y-%m-%d')) | first %}{{ d.dhuhr }}
+      - name: "Asr"
+        value_template: >-
+          {% set d = value_json.days | selectattr('date', 'eq', now().strftime('%Y-%m-%d')) | first %}{{ d.asr }}
+      - name: "Maghrib"
+        value_template: >-
+          {% set d = value_json.days | selectattr('date', 'eq', now().strftime('%Y-%m-%d')) | first %}{{ d.maghrib }}
+      - name: "Isha"
+        value_template: >-
+          {% set d = value_json.days | selectattr('date', 'eq', now().strftime('%Y-%m-%d')) | first %}{{ d.isha }}
+
+  # A mosque's iqamah times (as the mosque publishes them; "time" is 24-hour).
+  - resource: https://api.iqamah.net/v1/mosque/00ceaf52-f4eb-4863-a7b6-d363ca933a64.json
+    scan_interval: 3600
+    sensor:
+      - name: "Fajr iqamah"
+        value_template: "{{ value_json.days[0].prayers.fajr.iqamah.time if value_json.days[0].prayers.fajr.iqamah else 'unknown' }}"
+      - name: "Isha iqamah"
+        value_template: "{{ value_json.days[0].prayers.isha.iqamah.time if value_json.days[0].prayers.isha.iqamah else 'unknown' }}"
+
+# Example automation: play the azaan on a speaker at Maghrib.
+# automation:
+#   - alias: Maghrib azaan
+#     trigger:
+#       - platform: template
+#         value_template: "{{ now().strftime('%H:%M') == states('sensor.maghrib') }}"
+#     action:
+#       - service: media_player.play_media
+#         target: { entity_id: media_player.living_room }
+#         data: { media_content_id: "https://example.com/azaan.mp3", media_content_type: music }
