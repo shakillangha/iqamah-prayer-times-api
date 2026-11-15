@@ -1,0 +1,87 @@
+blueprint:
+  name: Azaan at prayer times (Iqamah)
+  description: >-
+    Plays the azaan on a speaker when a prayer time sensor's time arrives.
+    Works with any sensor whose state is a 24-hour time such as "05:19",
+    for example the prayer time and mosque sensors from the Iqamah example
+    configuration:
+    https://github.com/shakillangha/iqamah-prayer-times-api/tree/main/examples/home-assistant
+
+    Add those sensors to configuration.yaml first, then pick them here.
+    Optionally choose a separate Fajr sensor and Fajr azaan.
+  domain: automation
+  source_url: https://github.com/shakillangha/iqamah-prayer-times-api/blob/main/examples/home-assistant/azaan_at_prayer_times.yaml
+  input:
+    prayer_sensors:
+      name: Prayer time sensors
+      description: Sensors whose state is a time (HH:MM), e.g. sensor.dhuhr, sensor.asr, sensor.maghrib, sensor.isha.
+      selector:
+        entity:
+          domain: sensor
+          multiple: true
+    speaker:
+      name: Speaker
+      selector:
+        entity:
+          domain: media_player
+    azaan_url:
+      name: Azaan audio URL
+      description: An MP3 the speaker can reach, e.g. a file in your /local folder or a public URL.
+      selector:
+        text:
+    volume:
+      name: Volume
+      default: 0.5
+      selector:
+        number:
+          min: 0
+          max: 1
+          step: 0.05
+    fajr_sensor:
+      name: Fajr sensor (optional)
+      description: Leave empty if Fajr is in the list above and uses the same azaan.
+      default: []
+      selector:
+        entity:
+          domain: sensor
+    fajr_azaan_url:
+      name: Fajr azaan audio URL (optional)
+      default: ""
+      selector:
+        text:
+
+mode: single
+
+variables:
+  prayer_sensors: !input prayer_sensors
+  fajr_sensor: !input fajr_sensor
+  azaan_url: !input azaan_url
+  fajr_azaan_url: !input fajr_azaan_url
+  now_hm: "{{ now().strftime('%H:%M') }}"
+  is_fajr: >-
+    {{ fajr_sensor not in [none, '', []] and states(fajr_sensor) == now_hm }}
+  is_prayer: >-
+    {{ is_fajr or now_hm in (expand(prayer_sensors) | map(attribute='state') | list) }}
+
+triggers:
+  - trigger: time_pattern
+    minutes: "/1"
+
+conditions:
+  - condition: template
+    value_template: "{{ is_prayer }}"
+
+actions:
+  # Not every speaker can set its volume; play the azaan anyway.
+  - action: media_player.volume_set
+    continue_on_error: true
+    target:
+      entity_id: !input speaker
+    data:
+      volume_level: !input volume
+  - action: media_player.play_media
+    target:
+      entity_id: !input speaker
+    data:
+      media_content_id: "{{ fajr_azaan_url if (is_fajr and fajr_azaan_url) else azaan_url }}"
+      media_content_type: music

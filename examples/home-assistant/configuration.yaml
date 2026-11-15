@@ -35,13 +35,7 @@ rest:
       - name: "Isha iqamah"
         value_template: "{{ value_json.days[0].prayers.isha.iqamah.time if value_json.days[0].prayers.isha.iqamah else 'unknown' }}"
 
-# Example automation: play the azaan on a speaker at Maghrib.
-# automation:
-#   - alias: Maghrib azaan
-#     trigger:
-#       - platform: template
-#         value_template: "{{ now().strftime('%H:%M') == states('sensor.maghrib') }}"
-#     action:
-#       - service: media_player.play_media
-#         target: { entity_id: media_player.living_room }
-#         data: { media_content_id: "https://example.com/azaan.mp3", media_content_type: music }
+# To play the azaan at these times, import the blueprint in this folder
+# (azaan_at_prayer_times.yaml): Settings > Automations & scenes >
+# Blueprints > Import blueprint, and paste
+# https://github.com/shakillangha/iqamah-prayer-times-api/blob/main/examples/home-assistant/azaan_at_prayer_times.yaml

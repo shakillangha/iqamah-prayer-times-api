@@ -47,7 +47,7 @@ Parameters include `method`, `asr`, `highlat`, `fajr_angle`, `isha_angle`, `tz`,
 | [`examples/javascript`](examples/javascript) | Today's times (`today.mjs`), and the nearest mosques with one mosque's iqamah times (`nearest-mosque.mjs`). Node 18+, no dependencies. |
 | [`examples/python`](examples/python) | Today's times with only the standard library. |
 | [`examples/web`](examples/web) | The drop-in widget and `IqamahTimes.today()` on a web page. |
-| [`examples/home-assistant`](examples/home-assistant) | Prayer times and a mosque's iqamah times as Home Assistant sensors, and an azaan automation. |
+| [`examples/home-assistant`](examples/home-assistant) | Prayer times and a mosque's iqamah times as Home Assistant sensors, and a blueprint that plays the azaan at those times ([import it](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fshakillangha%2Fiqamah-prayer-times-api%2Fblob%2Fmain%2Fexamples%2Fhome-assistant%2Fazaan_at_prayer_times.yaml)). Tested on Home Assistant 2026.2. |
 | [`examples/esp32`](examples/esp32) | The next prayer on an ESP32, a starting point for an azaan clock (not yet tested on hardware). |
 
 ### Calendar
