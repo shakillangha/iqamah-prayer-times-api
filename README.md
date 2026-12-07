@@ -67,7 +67,7 @@ Subscribe to `https://api.iqamah.net/v1/ics/{lat},{lon}.ics` (for example `https
 
 ## Terms
 
-Free for any use, personal or commercial. Please credit Iqamah where you show the times ("Prayer times: Iqamah (iqamah.org)"), and show an official timetable's attribution with its times. Mosque times are as each mosque publishes them and can be out of date; the mosque's own announcement is the authority. Provided as is, without warranty. Full terms: https://api.iqamah.net/docs#terms
+Free for any use, personal or commercial. Wherever you show the data, credit "Prayer times by Iqamah" linked to https://iqamah.org (each answer carries it in `attribution`), and show an official timetable's attribution with its times. Don't republish the data as your own dataset, feed or API without written permission. Iqamah may list sites and apps that use the API, with their name and logo; opt out at api@iqamah.org. Mosque times are as each mosque publishes them and can be out of date; the mosque's own announcement is the authority. Provided as is, without warranty. Full terms: https://api.iqamah.net/docs#terms
 
 ## Contact
 
