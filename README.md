@@ -85,10 +85,10 @@ Subscribe to `https://api.iqamah.net/v1/ics/{lat},{lon}.ics` (for example `https
 
 Iqamah is 100% free with zero ads. Our API terms separate **calculated azaan times** from our **curated masjid dataset** — read the full terms at **[api.iqamah.net/docs#terms](https://api.iqamah.net/docs#terms)**:
 
-- **Azaan times (`/v1/times/*`, `/v1/ics/*`, `/v1/methods.json`, `/embed/v1.js`):** Free for **personal, masjid, non-profit, or commercial** use, with no key and no sign-up.
+- **Azaan times (`/v1/times/*`, `/v1/ics/*`, `/v1/methods.json`, `/embed/v1.js`):** Free for **personal, masjid, non-profit, community, and educational** projects, with no key and no sign-up. **Commercial use** (paid, subscription, ad-supported, or commercial hardware/products) requires prior written permission from **api@iqamah.org** (decided case by case).
 - **Masjid directory, iqamah & Jumu'ah times, bulletins/events, and janazah notices (`/v1/mosque/*`, `/v1/mosques/near/*`, `/v1/janazah/near/*`, `/mcp`):**
   - **Free** for **masajid** (showing their own times and announcements), **non-profits and community websites**, **personal or home displays** (Home Assistant, ESP32, wall boards, personal scripts), and **AI assistants** answering individual user questions via MCP.
-  - **Prior written permission / commercial license required** for **competing consumer prayer, mosque-finder, or Islamic companion apps** and **commercial products or hardware** (whether free, ad-supported, or paid/subscription). Contact **api@iqamah.org** before integrating.
+  - **Prior written permission / commercial license required** for **commercial products or hardware** and **competing consumer prayer, mosque-finder, or Islamic companion apps** (whether free, ad-supported, or paid/subscription). Contact **api@iqamah.org** before integrating.
 - **No bulk scraping or mirroring.** Do not crawl, enumerate, scrape across multiple cities/regions, or copy Iqamah's mosque directory, iqamah schedules, bulletins/events, or janazah notices in bulk to build or enrich your own database, cache, feed, or API. Never republish janazah notices detached from their masjid.
 - **Prominent adjacent credit is required.** Wherever you show data from the API, display **"Prayer times by Iqamah"** linked to **https://iqamah.org** *directly beside the timetable or data* where users can clearly see and tap it (not hidden in an About or Settings screen). Every JSON response provides this in `attribution`. Keep the credit visible in `/embed/v1.js`. AI/voice assistants must state the times come from Iqamah (`iqamah.org`).
 - **Credit official authorities and masajid.** Show `source.attribution` alongside official national timetables, and present mosque iqamah times, announcements, programs, and events as the mosque's own without altering their meaning.
@@ -96,7 +96,7 @@ Iqamah is 100% free with zero ads. Our API terms separate **calculated azaan tim
 
 ### Requesting written permission or commercial licensing
 
-If you are building a commercial product, hardware device, or consumer app that wants access to Iqamah's masjid or iqamah endpoints, email **api@iqamah.org** with:
+If you are building a commercial product, hardware device, or consumer app that wants to use the Iqamah API (azaan or masjid/iqamah endpoints), email **api@iqamah.org** with:
 
 1. Your app/product/organization name and website or store link
 2. Monetization model (free, ad-supported, paid/hardware, non-profit, etc.)
