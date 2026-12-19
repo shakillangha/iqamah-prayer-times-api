@@ -1,5 +1,6 @@
-// Next prayer on an ESP32, printed to Serial: a starting point for an azaan
-// clock. Needs the ArduinoJson library (version 7).
+// Next prayer on an ESP32, printed to Serial: a starting point for a personal/home
+// azaan clock (commercial hardware products: see https://api.iqamah.net/docs#terms).
+// Needs the ArduinoJson library (version 7).
 //
 // It fetches this month's times once a day and compares each prayer's UTC
 // instant ("utc" in the response) with the clock from NTP, so it needs no
@@ -28,7 +29,7 @@ bool fetchMonth(const struct tm& utc) {
   HTTPClient http;
   http.begin(tls, url);
   http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
-  http.setUserAgent("esp32-azaan-clock/1.0");
+  http.setUserAgent("esp32-azaan-clock/1.0 (you@example.org)");
   int code = http.GET();
   if (code != 200) {
     Serial.printf("HTTP %d for %s\n", code, url);

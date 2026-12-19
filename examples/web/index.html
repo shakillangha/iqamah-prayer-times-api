@@ -7,18 +7,20 @@
   <!-- Calculates in the browser: no further requests, nothing to cache. -->
   <script src="https://api.iqamah.net/embed/v1.js" defer></script>
   <style>
-    /* The widget takes its colours from these. */
+    /* The widget takes its colours from these. Keep the widget's Iqamah credit visible. */
     [data-iqamah-times] { --iqamah-accent: #0b4f52; max-width: 420px; }
   </style>
 </head>
 <body>
   <h1>Today's prayer times</h1>
+  <!-- Drop-in widget (includes required "Prayer times by Iqamah" attribution): -->
   <div data-iqamah-times data-lat="41.88" data-lon="-87.63"></div>
 
+  <!-- Or build your own markup (keep visible Iqamah credit directly beside the times): -->
   <p id="next"></p>
+  <p><small><a href="https://iqamah.org" target="_blank" rel="noopener">Prayer times by Iqamah</a></small></p>
   <script>
     addEventListener("DOMContentLoaded", () => {
-      // Or build your own markup from the same calculation:
       const t = IqamahTimes.today({ lat: 41.88, lon: -87.63, asr: "hanafi" });
       document.getElementById("next").textContent = `Hanafi Asr today: ${t.asr}`;
     });

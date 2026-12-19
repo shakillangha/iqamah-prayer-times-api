@@ -1,56 +1,71 @@
 # Iqamah Prayer Times API
 
-A free prayer times API: no key, no sign-up, open to any website (CORS), cached at the edge. It gives you:
+A free, keyless, CORS-open prayer times API cached at the edge, powering the [Iqamah](https://iqamah.org) apps for iPhone, Android, Apple Watch, Smart TV, and [Shamil by Iqamah](https://shamil.iqamah.net) masjid websites.
 
-- **Azaan (adhan) times for any place on Earth,** by month or by year, with 13 calculation methods, Shafi'i or Hanafi Asr, custom angles, and the usual method for each country by default.
-- **Official national timetables** where an authority publishes them, served exactly as published (Malaysia's JAKIM e-Solat, all 60 zones, today).
-- **Mosque iqamah and Jumu'ah times,** exactly as each mosque publishes them, for mosques in the [Iqamah](https://iqamah.org) network, plus a search for mosques near a point. No other prayer times API has these.
-- **Calendar feeds** to subscribe to in Google Calendar, Apple Calendar or Outlook.
-- **A browser script** that calculates the same times on the page, with a ready-made widget.
-- **Prayer names in 8 languages:** English, Arabic, Urdu, Bengali, Turkish, Malay, Indonesian and French.
+It gives you:
 
-It is the same data and calculation as the Iqamah apps for iPhone, Android, Apple Watch and TV.
+- **Azaan (adhan) times for any place on Earth,** by month or by year, with **27 calculation methods** (global conventions plus 13 national authorities and religious boards), Shafi'i or Hanafi Asr, custom twilight angles, and country/province defaults.
+- **11 official national timetables** served directly as published by each authority: Malaysia (JAKIM), Indonesia (Kemenag), Kazakhstan (Muftyat), Morocco (Habous), Singapore (MUIS), Uzbekistan (Muslim Board), Turkey (Diyanet), UAE (Awqaf), Qatar (Ministry of Awqaf), Oman (MARA), and Algeria (MARW).
+- **Mosque iqamah & Jumu'ah times, bulletins/events, and janazah notices** across 44,000+ masajid (4,000+ with live iqamah schedules) in the Iqamah network, plus nearby mosque search.
+- **Remote MCP server (`POST /mcp`)** (`org.iqamah/prayer-times`) for Claude, ChatGPT, Cursor, and other AI assistants.
+- **Calendar feeds (`.ics`)** to subscribe to in Google Calendar, Apple Calendar, or Outlook.
+- **A zero-request browser script (`/embed/v1.js`)** that calculates the same times locally on your page, plus a drop-in widget.
+- **Prayer names & Hijri dates in 8 languages:** English, Arabic, Urdu, Bengali, Turkish, Malay, Indonesian, and French.
 
-- Documentation: **https://api.iqamah.net/docs**
+> **Building for a masjid or looking for a phone widget? No code needed:**
+> - **Masajid & webmasters:** Launch a 100% free, ad-free mosque website or 2-line embeddable prayer timetable at **[shamil.iqamah.net](https://shamil.iqamah.net/)** (embed directly: **[shamil.iqamah.net/?mode=embed](https://shamil.iqamah.net/?mode=embed)**).
+> - **Phone & Apple Watch widgets:** Get free iOS & Android prayer widgets at **[iqamah.org/widgets](https://iqamah.org/widgets/)**.
+
+- Documentation & full terms: **https://api.iqamah.net/docs**
 - OpenAPI 3.1: https://api.iqamah.net/openapi.json
 - Summary for AI assistants: https://api.iqamah.net/llms.txt
 
 ## Try it
 
 ```sh
-# This month in Chicago
-curl https://api.iqamah.net/v1/times/41.88,-87.63/2026-11.json
+# This month in Chicago (azaan times)
+curl -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/times/41.88,-87.63/2026-11.json
 
 # Mosques near Brick Lane, London
-curl https://api.iqamah.net/v1/mosques/near/51.52,-0.07.json
+curl -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/mosques/near/51.52,-0.07.json
 
-# One mosque's iqamah and Jumu'ah times
-curl https://api.iqamah.net/v1/mosque/00ceaf52-f4eb-4863-a7b6-d363ca933a64.json
+# One mosque's iqamah, Jumu'ah, announcements, events & janazah
+curl -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/mosque/00ceaf52-f4eb-4863-a7b6-d363ca933a64.json
+
+# Upcoming janazah prayers near a point (where notices are available)
+curl -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/janazah/near/51.52,-0.07.json
 ```
 
 | Endpoint | Returns |
 | --- | --- |
-| `GET /v1/times/{lat},{lon}/{yyyy-mm}.json` | A month of times for a point |
-| `GET /v1/times/{lat},{lon}/{yyyy}.json` | A year (fetch once; it never changes) |
-| `GET /v1/ics/{lat},{lon}.ics` | A calendar feed of the next 60 days |
-| `GET /v1/mosques/near/{lat},{lon}.json` | Mosques near a point, nearest first |
-| `GET /v1/mosque/{id}.json` | A mosque's iqamah and Jumu'ah times, with azaan from the mosque, the official authority and the calculation |
-| `GET /v1/methods.json` | Methods, their angles and each country's default |
-| `GET /embed/v1.js` | The calculation in the browser, plus a widget |
+| `GET /v1/times/{lat},{lon}/{yyyy-mm}.json` | A month of azaan times for a point (calculated or official authority timetable) |
+| `GET /v1/times/{lat},{lon}/{yyyy}.json` | A full year of azaan times (fetch once; it never changes) |
+| `GET /v1/ics/{lat},{lon}.ics` | A 60-day calendar subscription feed |
+| `GET /v1/methods.json` | All 27 methods, angles, Asr defaults, and per-country/region defaults |
+| `GET /v1/mosques/near/{lat},{lon}.json` | Mosques near a point, nearest first (`radius_km`, `limit`, `q`) |
+| `GET /v1/mosque/{id}.json` | A mosque's iqamah & Jumu'ah times, mosque & method azaan, `bulletin` (announcements, programs, events), and `janazah` |
+| `GET /v1/janazah/near/{lat},{lon}.json` | Upcoming janazah (funeral) prayers near a point (`radius_km`: 10, 25, or 50) |
+| `POST /mcp` | Remote MCP server for AI assistants (`get_prayer_times`, `find_mosques_near`, `get_mosque_times`) |
+| `GET /openapi.json` | OpenAPI 3.1 schema for code generators and API tools |
+| `GET /embed/v1.js` | Browser calculation library + drop-in prayer times widget |
 
-Parameters include `method`, `asr`, `highlat`, `fajr_angle`, `isha_angle`, `tz`, `lang` and `source`; see the [documentation](https://api.iqamah.net/docs).
+Parameters include `method`, `asr`, `highlat`, `fajr_angle`, `isha_angle`, `tz`, and `lang`; see the [full documentation](https://api.iqamah.net/docs).
 
 ## Examples
 
 | Folder | What it does |
 | --- | --- |
-| [`examples/javascript`](examples/javascript) | Today's times (`today.mjs`), and the nearest mosques with one mosque's iqamah times (`nearest-mosque.mjs`). Node 18+, no dependencies. |
-| [`examples/python`](examples/python) | Today's times with only the standard library. |
+| [`examples/javascript`](examples/javascript) | Today's azaan times (`today.mjs`), and nearest mosques + a mosque's iqamah/Jumu'ah times (`nearest-mosque.mjs`). Node 18+, no dependencies. |
+| [`examples/python`](examples/python) | Today's azaan times using only the Python standard library. |
 | [`examples/web`](examples/web) | The drop-in widget and `IqamahTimes.today()` on a web page. |
-| [`examples/home-assistant`](examples/home-assistant) | Prayer times and a mosque's iqamah times as Home Assistant sensors, and a blueprint that plays the azaan at those times ([import it](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fshakillangha%2Fiqamah-prayer-times-api%2Fblob%2Fmain%2Fexamples%2Fhome-assistant%2Fazaan_at_prayer_times.yaml)). Tested on Home Assistant 2026.2. |
-| [`examples/esp32`](examples/esp32) | The next prayer on an ESP32, a starting point for an azaan clock (not yet tested on hardware). |
+| [`examples/home-assistant`](examples/home-assistant) | Prayer times and a mosque's iqamah times as Home Assistant sensors, plus a blueprint that plays the azaan at those times ([import it](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fshakillangha%2Fiqamah-prayer-times-api%2Fblob%2Fmain%2Fexamples%2Fhome-assistant%2Fazaan_at_prayer_times.yaml)). Tested on Home Assistant 2026.2. |
+| [`examples/esp32`](examples/esp32) | The next prayer on an ESP32 — a starting point for a personal/home azaan clock (not yet tested on hardware). |
 
-### Calendar
+### AI assistants (MCP)
+
+Connect any MCP client (Claude, ChatGPT, Cursor, etc.) to **`https://api.iqamah.net/mcp`** (Streamable HTTP, no sign-in; listed in the official MCP registry as `org.iqamah/prayer-times`). It exposes `get_prayer_times`, `find_mosques_near`, and `get_mosque_times` under the same terms and attribution rules below.
+
+### Calendar feed
 
 Subscribe to `https://api.iqamah.net/v1/ics/{lat},{lon}.ics` (for example `https://api.iqamah.net/v1/ics/41.88,-87.63.ics`):
 
@@ -60,17 +75,37 @@ Subscribe to `https://api.iqamah.net/v1/ics/{lat},{lon}.ics` (for example `https
 
 ## Using it well
 
-- **Cache what you fetch.** Ask for a month or a year, not a day, and keep it: calculated times never change. On a web page, use the browser script instead of calling the API from every visitor.
-- **Use canonical URLs.** Coordinates are rounded to 2 decimals (about 1 km) and other spellings get a `301`; follow it and keep the canonical URL.
-- **Send a User-Agent** that names your app or site, so we can reach you before blocking anything.
-- Uncached requests are rate-limited per client (`429` with `Retry-After`).
+- **Cache what you fetch.** Ask for a month or a year, not a day, and cache it locally: calculated times never change. On a web page, use `/embed/v1.js` instead of calling the API from every visitor's browser.
+- **Follow redirects and keep canonical URLs.** Coordinates are rounded to 2 decimals (about 1 km), parameters are sorted, and defaults are dropped; non-canonical URLs return `301`.
+- **Send an identifying `User-Agent`** that names your app or site and how to reach you, e.g. `MyApp/1.2 (you@example.org)`. We write to you there before anything changes for your client.
+- **Respect rate limits.** Uncached compute endpoints are rate-limited per IP, and masjid data endpoints (`/v1/mosque/*`, `/v1/mosques/near/*`, `/v1/janazah/*`) are strictly rate-limited per IP (20 req/min on both cache hits and misses). Past a limit the API returns `429` with `Retry-After`.
+- **Handle `notice` fields gracefully.** If a JSON response includes a top-level `notice` object (`credit_required` or `terms_violation`), follow the instructions and reply to `api@iqamah.org` before `reply_by` (30-day window; see [api.iqamah.net/docs#credit](https://api.iqamah.net/docs#credit)).
 
-## Terms
+## Terms of use & licensing
 
-Free for any use, personal or commercial. Wherever you show the data, credit "Prayer times by Iqamah" linked to https://iqamah.org (each answer carries it in `attribution`), and show an official timetable's attribution with its times. Don't republish the data as your own dataset, feed or API without written permission. Iqamah may list sites and apps that use the API, with their name and logo; opt out at api@iqamah.org. Mosque times are as each mosque publishes them and can be out of date; the mosque's own announcement is the authority. Provided as is, without warranty. Full terms: https://api.iqamah.net/docs#terms
+Iqamah is 100% free with zero ads. Our API terms separate **calculated azaan times** from our **curated masjid dataset** — read the full terms at **[api.iqamah.net/docs#terms](https://api.iqamah.net/docs#terms)**:
+
+- **Azaan times (`/v1/times/*`, `/v1/ics/*`, `/v1/methods.json`, `/embed/v1.js`):** Free for **personal, masjid, non-profit, or commercial** use, with no key and no sign-up.
+- **Masjid directory, iqamah & Jumu'ah times, bulletins/events, and janazah notices (`/v1/mosque/*`, `/v1/mosques/near/*`, `/v1/janazah/near/*`, `/mcp`):**
+  - **Free** for **masajid** (showing their own times and announcements), **non-profits and community websites**, **personal or home displays** (Home Assistant, ESP32, wall boards, personal scripts), and **AI assistants** answering individual user questions via MCP.
+  - **Prior written permission / commercial license required** for **competing consumer prayer, mosque-finder, or Islamic companion apps** and **commercial products or hardware** (whether free, ad-supported, or paid/subscription). Contact **api@iqamah.org** before integrating.
+- **No bulk scraping or mirroring.** Do not crawl, enumerate, scrape across multiple cities/regions, or copy Iqamah's mosque directory, iqamah schedules, bulletins/events, or janazah notices in bulk to build or enrich your own database, cache, feed, or API. Never republish janazah notices detached from their masjid.
+- **Prominent adjacent credit is required.** Wherever you show data from the API, display **"Prayer times by Iqamah"** linked to **https://iqamah.org** *directly beside the timetable or data* where users can clearly see and tap it (not hidden in an About or Settings screen). Every JSON response provides this in `attribution`. Keep the credit visible in `/embed/v1.js`. AI/voice assistants must state the times come from Iqamah (`iqamah.org`).
+- **Credit official authorities and masajid.** Show `source.attribution` alongside official national timetables, and present mosque iqamah times, announcements, programs, and events as the mosque's own without altering their meaning.
+- **Showcase right & warranty.** Iqamah may list apps and sites that use the API (opt out anytime at `api@iqamah.org`). Mosque times are as each mosque publishes them and can be out of date (`status` indicates freshness); the mosque's own announcement is the authority. Provided as is, without warranty.
+
+### Requesting written permission or commercial licensing
+
+If you are building a commercial product, hardware device, or consumer app that wants access to Iqamah's masjid or iqamah endpoints, email **api@iqamah.org** with:
+
+1. Your app/product/organization name and website or store link
+2. Monetization model (free, ad-supported, paid/hardware, non-profit, etc.)
+3. Which endpoints you need, expected request/sync cadence, and caching strategy
+4. The `User-Agent` header your client will send
+5. Where visible Iqamah attribution (and, where applicable, a link to [shamil.iqamah.net](https://shamil.iqamah.net) for masajid missing timings) will appear
 
 ## Contact
 
-- Developers: api@iqamah.org
-- Abuse or a block: support@iqamah.org
+- Developers & licensing: **api@iqamah.org**
+- Block appeals or abuse reports: **support@iqamah.org**
 - The examples in this repository are MIT-licensed; issues and pull requests are welcome.
