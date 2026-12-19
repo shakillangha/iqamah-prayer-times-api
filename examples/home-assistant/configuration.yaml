@@ -29,11 +29,13 @@ rest:
           {% set d = value_json.days | selectattr('date', 'eq', now().strftime('%Y-%m-%d')) | first %}{{ d.isha }}
 
   # A mosque's iqamah times (as the mosque publishes them; "time" is 24-hour).
-  # Personal/home displays like Home Assistant are free under https://api.iqamah.net/docs#terms.
+  # Masjid/iqamah endpoints require an API key (free for personal/home displays
+  # like Home Assistant — request one at api@iqamah.org; transition through 2027-01-18).
   - resource: https://api.iqamah.net/v1/mosque/00ceaf52-f4eb-4863-a7b6-d363ca933a64.json
     scan_interval: 3600
     headers:
       User-Agent: "home-assistant-iqamah/1.0 (you@example.org)"
+      X-API-Key: !secret iqamah_api_key
     sensor:
       - name: "Fajr iqamah"
         value_template: "{{ value_json.days[0].prayers.fajr.iqamah.time if value_json.days[0].prayers.fajr.iqamah else 'unknown' }}"

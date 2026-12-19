@@ -1,13 +1,16 @@
 // The nearest mosques to a place, then the first one's iqamah times today.
-//   node nearest-mosque.mjs 51.52 -0.07
+//   IQAMAH_API_KEY=your-key node nearest-mosque.mjs 51.52 -0.07
 //
-// Note: Masjid/iqamah endpoints are free for masajid, non-profits, personal/home
-// displays, and AI assistants (MCP). Competing consumer apps and commercial
-// products require prior written permission from api@iqamah.org.
+// Note: Masjid/iqamah/events/janazah endpoints require an API key (transition
+// notice through 2027-01-18). Free keys are available for masajid, non-profits,
+// and personal/home displays via api@iqamah.org. Commercial use and competing
+// consumer apps are not permitted without prior written agreement.
 // Full terms: https://api.iqamah.net/docs#terms
 const [lat = "51.52", lon = "-0.07"] = process.argv.slice(2);
+const apiKey = process.env.IQAMAH_API_KEY || "";
+const headers = { "user-agent": "my-app/1.0 (you@example.org)", ...(apiKey ? { "x-api-key": apiKey } : {}) };
 const get = async (url) => {
-  const res = await fetch(url, { headers: { "user-agent": "my-app/1.0 (you@example.org)" } });
+  const res = await fetch(url, { headers });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res.json();
 };

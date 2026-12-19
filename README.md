@@ -1,6 +1,6 @@
 # Iqamah Prayer Times API
 
-A free, keyless, CORS-open prayer times API cached at the edge, powering the [Iqamah](https://iqamah.org) apps for iPhone, Android, Apple Watch, Smart TV, and [Shamil by Iqamah](https://shamil.iqamah.net) masjid websites.
+A CORS-open prayer times API cached at the edge, powering the [Iqamah](https://iqamah.org) apps for iPhone, Android, Apple Watch, Smart TV, and [Shamil by Iqamah](https://shamil.iqamah.net) masjid websites. **Calculated azaan times and official national timetables are free and keyless for non-commercial projects; masjid-published azaan/iqamah, directory, events, and janazah endpoints require an API key** (free for masajid, non-profits, and personal displays via `api@iqamah.org`).
 
 It gives you:
 
@@ -26,14 +26,14 @@ It gives you:
 # This month in Chicago (azaan times)
 curl -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/times/41.88,-87.63/2026-11.json
 
-# Mosques near Brick Lane, London
-curl -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/mosques/near/51.52,-0.07.json
+# Mosques near Brick Lane, London (API key required; transition notice through 2027-01-18)
+curl -H "X-API-Key: $IQAMAH_API_KEY" -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/mosques/near/51.52,-0.07.json
 
-# One mosque's iqamah, Jumu'ah, announcements, events & janazah
-curl -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/mosque/00ceaf52-f4eb-4863-a7b6-d363ca933a64.json
+# One mosque's iqamah, Jumu'ah, announcements, events & janazah (API key required)
+curl -H "X-API-Key: $IQAMAH_API_KEY" -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/mosque/00ceaf52-f4eb-4863-a7b6-d363ca933a64.json
 
-# Upcoming janazah prayers near a point (where notices are available)
-curl -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/janazah/near/51.52,-0.07.json
+# Upcoming janazah prayers near a point (API key required)
+curl -H "X-API-Key: $IQAMAH_API_KEY" -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/janazah/near/51.52,-0.07.json
 ```
 
 | Endpoint | Returns |
@@ -42,9 +42,9 @@ curl -A "my-app/1.0 (you@example.org)" https://api.iqamah.net/v1/janazah/near/51
 | `GET /v1/times/{lat},{lon}/{yyyy}.json` | A full year of azaan times (fetch once; it never changes) |
 | `GET /v1/ics/{lat},{lon}.ics` | A 60-day calendar subscription feed |
 | `GET /v1/methods.json` | All 27 methods, angles, Asr defaults, and per-country/region defaults |
-| `GET /v1/mosques/near/{lat},{lon}.json` | Mosques near a point, nearest first (`radius_km`, `limit`, `q`) |
-| `GET /v1/mosque/{id}.json` | A mosque's iqamah & Jumu'ah times, mosque & method azaan, `bulletin` (announcements, programs, events), and `janazah` |
-| `GET /v1/janazah/near/{lat},{lon}.json` | Upcoming janazah (funeral) prayers near a point (`radius_km`: 10, 25, or 50) |
+| `GET /v1/mosques/near/{lat},{lon}.json` | Mosques near a point, nearest first (`radius_km`, `limit`, `q`) — **API key required** |
+| `GET /v1/mosque/{id}.json` | A mosque's published azaan, iqamah & Jumu'ah times, `bulletin` (announcements, programs, events), and `janazah` — **API key required** |
+| `GET /v1/janazah/near/{lat},{lon}.json` | Upcoming janazah (funeral) prayers near a point (`radius_km`: 10, 25, or 50) — **API key required** |
 | `POST /mcp` | Remote MCP server for AI assistants (`get_prayer_times`, `find_mosques_near`, `get_mosque_times`) |
 | `GET /openapi.json` | OpenAPI 3.1 schema for code generators and API tools |
 | `GET /embed/v1.js` | Browser calculation library + drop-in prayer times widget |
@@ -63,7 +63,7 @@ Parameters include `method`, `asr`, `highlat`, `fajr_angle`, `isha_angle`, `tz`,
 
 ### AI assistants (MCP)
 
-Connect any MCP client (Claude, ChatGPT, Cursor, etc.) to **`https://api.iqamah.net/mcp`** (Streamable HTTP, no sign-in; listed in the official MCP registry as `org.iqamah/prayer-times`). It exposes `get_prayer_times`, `find_mosques_near`, and `get_mosque_times` under the same terms and attribution rules below.
+Connect any MCP client (Claude, ChatGPT, Cursor, etc.) to **`https://api.iqamah.net/mcp`** (Streamable HTTP, no sign-in; listed in the official MCP registry as `org.iqamah/prayer-times`). It exposes `get_prayer_times`, `find_mosques_near` (up to 5 nearby mosques), and `get_mosque_times` (up to 3 days) strictly for individual AI assistant conversations (capped at 8 masjid tool calls/min per IP — using MCP as an app backend is prohibited).
 
 ### Calendar feed
 
@@ -85,10 +85,12 @@ Subscribe to `https://api.iqamah.net/v1/ics/{lat},{lon}.ics` (for example `https
 
 Iqamah is 100% free with zero ads. Our API terms separate **calculated azaan times** from our **curated masjid dataset** — read the full terms at **[api.iqamah.net/docs#terms](https://api.iqamah.net/docs#terms)**:
 
-- **Azaan times (`/v1/times/*`, `/v1/ics/*`, `/v1/methods.json`, `/embed/v1.js`):** Free for **personal, masjid, non-profit, community, and educational** projects, with no key and no sign-up. **Commercial use** (paid, subscription, ad-supported, or commercial hardware/products) requires prior written permission from **api@iqamah.org** (decided case by case).
-- **Masjid directory, iqamah & Jumu'ah times, bulletins/events, and janazah notices (`/v1/mosque/*`, `/v1/mosques/near/*`, `/v1/janazah/near/*`, `/mcp`):**
-  - **Free** for **masajid** (showing their own times and announcements), **non-profits and community websites**, **personal or home displays** (Home Assistant, ESP32, wall boards, personal scripts), and **AI assistants** answering individual user questions via MCP.
-  - **Prior written permission / commercial license required** for **commercial products or hardware** and **competing consumer prayer, mosque-finder, or Islamic companion apps** (whether free, ad-supported, or paid/subscription). Contact **api@iqamah.org** before integrating.
+- **Azaan times (`/v1/times/*`, `/v1/ics/*`, `/v1/methods.json`, `/embed/v1.js`):** **Keyless and free** for **personal, masjid, non-profit, community, and educational** projects. **Commercial use** (paid, subscription, ad-supported, or commercial hardware/products) requires prior written permission from **api@iqamah.org** (decided case by case).
+- **Masjid-published azaan & iqamah times, Jumu'ah, directory, bulletins/events, and janazah notices (`/v1/mosque/*`, `/v1/mosques/near/*`, `/v1/janazah/near/*`):**
+  - **API key required** (`X-API-Key: <key>` or `Authorization: Bearer <key>`). Existing unkeyed callers receive a 30-day transition notice through **18 January 2027** before keyless calls return `401 api_key_required`.
+  - **Free API keys** are issued for **masajid** (showing their own times and announcements), **non-profits and community websites**, and **personal or home displays** (Home Assistant, ESP32, wall boards, personal scripts).
+  - **Prior written agreement / commercial license required** for **commercial products or hardware** and **competing consumer prayer, mosque-finder, or Islamic companion apps** (whether free, ad-supported, or paid/subscription). Contact **api@iqamah.org** before integrating.
+- **AI assistants (`POST /mcp`):** Keyless for individual AI assistant queries only (capped to 5 nearby mosques, 3 days, and 8 masjid tool calls/min per IP).
 - **No bulk scraping or mirroring.** Do not crawl, enumerate, scrape across multiple cities/regions, or copy Iqamah's mosque directory, iqamah schedules, bulletins/events, or janazah notices in bulk to build or enrich your own database, cache, feed, or API. Never republish janazah notices detached from their masjid.
 - **Prominent adjacent credit is required.** Wherever you show data from the API, display **"Prayer times by Iqamah"** linked to **https://iqamah.org** *directly beside the timetable or data* where users can clearly see and tap it (not hidden in an About or Settings screen). Every JSON response provides this in `attribution`. Keep the credit visible in `/embed/v1.js`. AI/voice assistants must state the times come from Iqamah (`iqamah.org`).
 - **Credit official authorities and masajid.** Show `source.attribution` alongside official national timetables, and present mosque iqamah times, announcements, programs, and events as the mosque's own without altering their meaning.
