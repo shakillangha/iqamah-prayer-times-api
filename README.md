@@ -6,7 +6,7 @@ It gives you:
 
 - **Azaan (adhan) times for any place on Earth,** by month or by year, with **27 calculation methods** (global conventions plus 13 national authorities and religious boards), Shafi'i or Hanafi Asr, custom twilight angles, and country/province defaults.
 - **11 official national timetables** served directly as published by each authority: Malaysia (JAKIM), Indonesia (Kemenag), Kazakhstan (Muftyat), Morocco (Habous), Singapore (MUIS), Uzbekistan (Muslim Board), Turkey (Diyanet), UAE (Awqaf), Qatar (Ministry of Awqaf), Oman (MARA), and Algeria (MARW).
-- **Mosque iqamah & Jumu'ah times, bulletins/events, and janazah notices** across 44,000+ masajid (4,000+ with live iqamah schedules) in the Iqamah network, plus nearby mosque search.
+- **Mosque iqamah & Jumu'ah times, bulletins/events, and janazah notices** across 61,000+ masajid (4,900+ with live iqamah schedules) in the Iqamah network, plus nearby mosque search.
 - **Remote MCP server (`POST /mcp`)** (`org.iqamah/prayer-times`) for Claude, ChatGPT, Cursor, and other AI assistants.
 - **Calendar feeds (`.ics`)** to subscribe to in Google Calendar, Apple Calendar, or Outlook.
 - **A zero-request browser script (`/embed/v1.js`)** that calculates the same times locally on your page, plus a drop-in widget.
